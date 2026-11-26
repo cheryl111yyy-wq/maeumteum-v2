@@ -10,8 +10,11 @@
 
 - Project structure contains `lib`, `android`, `ios`, `mock_server`, and `pubspec.yaml`.
 - Flutter dependency resolution succeeds with `flutter pub get --offline`.
+- Mock server dependencies are locked and installed.
+- `npm start` serves `db.json` on `0.0.0.0:3000`.
+- `GET /bootstrap` returns HTTP 200.
 - `docs/loop_log.md` is ready for the Week 13 loops.
-- A local Git baseline is required before the first feature branch.
+- A local Git baseline exists on `main`.
 
 ## Environment Check
 

@@ -33,6 +33,8 @@ migrate_working_dir/
 /build/
 /coverage/
 /test/failures/
+/mock_server/node_modules/
+/mock_server/npm-debug.log*
 
 # Symbolication related
 app.*.symbols
