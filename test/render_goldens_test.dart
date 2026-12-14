@@ -1,40 +1,26 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maeumteum/main.dart';
 import 'package:maeumteum/models/app_data.dart';
-import 'package:maeumteum/shell.dart';
 import 'package:maeumteum/theme/app_theme.dart';
+import 'package:maeumteum/viewmodels/mood_app_view_model.dart';
 import 'package:maeumteum/widgets/common_widgets.dart';
 
-void main() {
-  final raw = File('mock_server/db.json').readAsStringSync();
-  final json = jsonDecode(raw) as Map<String, dynamic>;
-  final data = AppData.fromJson(
-    Map<String, dynamic>.from(json['bootstrap'] as Map),
-  );
+import 'support/fake_mood_repository.dart';
 
-  Future<void> pumpShell(WidgetTester tester) async {
+void main() {
+  Future<void> setPhoneSize(WidgetTester tester) async {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(780, 1688);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
+  }
 
+  Future<void> pumpApp(WidgetTester tester) async {
+    await setPhoneSize(tester);
+    final repository = FakeMoodRepository();
     await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: MaeumteumShell(
-          data: data,
-          loadState: AppLoadState.success,
-          errorMessage: '',
-          dataModeLabel: '서버 데이터',
-          onRetry: () async {},
-          onDemoChanged: (_) async {},
-          onAddEntry: (_) {},
-        ),
-      ),
+      MaeumteumApp(viewModel: MoodAppViewModel(repository)),
     );
     await tester.pumpAndSettle();
   }
@@ -45,11 +31,7 @@ void main() {
     String errorMessage, {
     bool settle = true,
   }) async {
-    tester.view.devicePixelRatio = 2;
-    tester.view.physicalSize = const Size(780, 1688);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-
+    await setPhoneSize(tester);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -70,8 +52,8 @@ void main() {
     }
   }
 
-  testWidgets('render product screens', (tester) async {
-    await pumpShell(tester);
+  testWidgets('render five product screens', (tester) async {
+    await pumpApp(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/today.png'),
@@ -84,8 +66,8 @@ void main() {
       matchesGoldenFile('goldens/record.png'),
     );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await pumpShell(tester);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('기록'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -93,8 +75,15 @@ void main() {
       matchesGoldenFile('goldens/history.png'),
     );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await pumpShell(tester);
+    await tester.tap(find.text('평온').first);
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/detail.png'),
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('리포트'));
     await tester.pumpAndSettle();
     await expectLater(
@@ -131,25 +120,25 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(2000, 1480);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: MaeumteumShell(
-          data: data,
-          loadState: AppLoadState.success,
-          errorMessage: '',
-          dataModeLabel: '서버 데이터',
-          onRetry: () async {},
-          onDemoChanged: (_) async {},
-          onAddEntry: (_) {},
-        ),
-      ),
+      MaeumteumApp(viewModel: MoodAppViewModel(FakeMoodRepository())),
     );
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/wide.png'),
+    );
+  });
+
+  testWidgets('render dark pattern lab', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('디자인 실험실'));
+    await tester.pumpAndSettle();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/lab.png'),
     );
   });
 }

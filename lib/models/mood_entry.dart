@@ -22,10 +22,10 @@ class MoodEntry {
   factory MoodEntry.fromJson(Map<String, dynamic> json) {
     return MoodEntry(
       id: '${json['id']}',
-      date: json['date'] as String,
+      date: json['date'].toString(),
       moodId: json['moodId'] as int,
-      moodLabel: json['moodLabel'] as String,
-      moodEmoji: json['moodEmoji'] as String,
+      moodLabel: json['moodLabel'].toString(),
+      moodEmoji: json['moodEmoji'].toString(),
       situations: (json['situations'] as List<dynamic>? ?? const [])
           .map((item) => item.toString())
           .toList(growable: false),
@@ -45,5 +45,49 @@ class MoodEntry {
       'note': note,
       'isSample': isSample,
     };
+  }
+
+  Map<String, dynamic> toCreateJson() {
+    return {
+      'date': date,
+      'moodId': moodId,
+      'moodLabel': moodLabel,
+      'moodEmoji': moodEmoji,
+      'situations': situations,
+      'note': note,
+      'isSample': false,
+    };
+  }
+
+  Map<String, dynamic> toUpdateJson() {
+    return {
+      'moodId': moodId,
+      'moodLabel': moodLabel,
+      'moodEmoji': moodEmoji,
+      'situations': situations,
+      'note': note,
+    };
+  }
+
+  MoodEntry copyWith({
+    String? id,
+    String? date,
+    int? moodId,
+    String? moodLabel,
+    String? moodEmoji,
+    List<String>? situations,
+    String? note,
+    bool? isSample,
+  }) {
+    return MoodEntry(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      moodId: moodId ?? this.moodId,
+      moodLabel: moodLabel ?? this.moodLabel,
+      moodEmoji: moodEmoji ?? this.moodEmoji,
+      situations: situations ?? this.situations,
+      note: note ?? this.note,
+      isSample: isSample ?? this.isSample,
+    );
   }
 }

@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../models/app_data.dart';
 import '../models/mood_entry.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
+import '../viewmodels/mood_app_view_model.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/selectors.dart';
 
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({
-    super.key,
-    required this.data,
-    required this.onStartRecord,
-  });
+  const TodayScreen({super.key, required this.onStartRecord});
 
-  final AppData data;
   final Future<void> Function(
     BuildContext context,
     int? moodId,
@@ -30,30 +26,22 @@ class _TodayScreenState extends State<TodayScreen> {
   int? _selectedMoodId;
   final Set<String> _selectedSituations = {};
 
-  MoodEntry? get _todayEntry {
-    final today = apiDate(DateTime.now());
-    for (final entry in widget.data.sampleRecords) {
-      if (entry.date == today) return entry;
-    }
-    return null;
-  }
-
-  Future<void> _startRecord() async {
+  Future<void> _startRecord(MoodEntry? todayEntry) async {
     await widget.onStartRecord(
       context,
-      _selectedMoodId ?? _todayEntry?.moodId,
+      _selectedMoodId ?? todayEntry?.moodId,
       _selectedSituations.isEmpty
-          ? {...?_todayEntry?.situations}
+          ? {...?todayEntry?.situations}
           : _selectedSituations,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final prompt = widget.data.prompts.isEmpty
-        ? null
-        : widget.data.prompts.first;
-    final todayEntry = _todayEntry;
+    final viewModel = context.watch<MoodAppViewModel>();
+    final data = viewModel.data!;
+    final prompt = data.prompts.isEmpty ? null : data.prompts.first;
+    final todayEntry = viewModel.todayEntry;
     final recordCard = Card(
       child: Padding(
         padding: const EdgeInsets.all(22),
@@ -71,7 +59,7 @@ class _TodayScreenState extends State<TodayScreen> {
                     description: '감정을 고르고 짧게 남겨 보세요.',
                   ),
                   FilledButton(
-                    onPressed: _startRecord,
+                    onPressed: () => _startRecord(todayEntry),
                     child: const Text('기록 시작하기'),
                   ),
                 ],
@@ -137,7 +125,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   ],
                   const SizedBox(height: 20),
                   OutlinedButton.icon(
-                    onPressed: _startRecord,
+                    onPressed: () => _startRecord(todayEntry),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('기록 수정하기'),
                   ),
@@ -222,7 +210,7 @@ class _TodayScreenState extends State<TodayScreen> {
             const SectionHeader(title: '오늘의 마음'),
             const SizedBox(height: 12),
             MoodSelector(
-              moods: widget.data.moods,
+              moods: data.moods,
               selectedMoodId: _selectedMoodId ?? todayEntry?.moodId,
               onChanged: (id) => setState(() => _selectedMoodId = id),
             ),
@@ -230,7 +218,7 @@ class _TodayScreenState extends State<TodayScreen> {
             const SectionHeader(title: '오늘의 생활'),
             const SizedBox(height: 12),
             SituationSelector(
-              situations: widget.data.situations,
+              situations: data.situations,
               selected: _selectedSituations.isEmpty && todayEntry != null
                   ? {...todayEntry.situations}
                   : _selectedSituations,

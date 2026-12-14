@@ -1,43 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maeumteum/models/app_data.dart';
-import 'package:maeumteum/models/mood_option.dart';
-import 'package:maeumteum/shell.dart';
-import 'package:maeumteum/theme/app_theme.dart';
+import 'package:maeumteum/main.dart';
+import 'package:maeumteum/viewmodels/mood_app_view_model.dart';
+
+import 'support/fake_mood_repository.dart';
 
 void main() {
-  testWidgets('successful shell switches between the three main sections', (
-    tester,
-  ) async {
-    const data = AppData(
-      moods: [MoodOption(id: 1, label: '평온', emoji: '😌', colorHex: '#A8B8A0')],
-      situations: [SituationOption(id: 1, label: '수업', icon: 'class')],
-      prompts: [
-        PromptCard(id: 1, title: '오늘의 마음은 어떤가요?', subtitle: '천천히 골라보세요.'),
-      ],
-      sampleRecords: [],
-    );
+  testWidgets('validates, creates, and shares a saved record', (tester) async {
+    final repository = FakeMoodRepository();
+    final viewModel = MoodAppViewModel(repository);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: MaeumteumShell(
-          data: data,
-          loadState: AppLoadState.success,
-          errorMessage: '',
-          dataModeLabel: '서버 데이터',
-          onRetry: () async {},
-          onDemoChanged: (_) async {},
-          onAddEntry: (_) {},
-        ),
-      ),
-    );
+    await tester.pumpWidget(MaeumteumApp(viewModel: viewModel));
     await tester.pumpAndSettle();
 
     expect(find.text('오늘의 마음은 어떤가요?'), findsOneWidget);
-
-    await tester.tap(find.text('리포트'));
+    await tester.tap(find.text('기록 시작하기'));
     await tester.pumpAndSettle();
-    expect(find.text('아직 돌아볼 기록이 없어요'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('서버에 저장하기'));
+    await tester.tap(find.text('서버에 저장하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('감정을 하나 선택해 주세요.'), findsOneWidget);
+    expect(repository.createCalls, 0);
+
+    await tester.tap(find.text('평온'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField), '오늘은 차분했다.');
+    await tester.ensureVisible(find.text('서버에 저장하기'));
+    await tester.tap(find.text('서버에 저장하기'));
+    await tester.pumpAndSettle();
+
+    expect(repository.createCalls, 1);
+    expect(find.text('오늘의 마음 · 평온'), findsOneWidget);
+
+    await tester.tap(find.text('기록'));
+    await tester.pumpAndSettle();
+    expect(find.text('나의 기록'), findsOneWidget);
+    expect(find.text('평온'), findsWidgets);
+
+    await tester.tap(find.text('평온').first);
+    await tester.pumpAndSettle();
+    expect(find.text('기록 상세'), findsOneWidget);
+    expect(find.text('이 기록 수정하기'), findsOneWidget);
   });
 }

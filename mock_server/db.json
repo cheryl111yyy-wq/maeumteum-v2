@@ -2,7 +2,7 @@
   "bootstrap": {
     "meta": {
       "sampleData": true,
-      "updatedAt": "2026-10-28"
+      "updatedAt": "2026-12-14"
     },
     "prompts": [
       {
@@ -94,85 +94,78 @@
         "label": "기타",
         "icon": "other"
       }
-    ],
-    "weeklyReport": {
-      "rangeStart": "2026-10-22",
-      "rangeEnd": "2026-10-28",
-      "recordedDays": 5,
-      "topMoodLabel": "평온",
-      "topMoodEmoji": "😌",
-      "topTags": [
-        { "label": "과제", "count": 3 },
-        { "label": "수업", "count": 2 },
-        { "label": "휴식", "count": 2 }
-      ],
-      "moodFlow": [
-        { "weekday": "목", "emoji": "😌" },
-        { "weekday": "금", "emoji": "😣" },
-        { "weekday": "토", "emoji": "😊" },
-        { "weekday": "월", "emoji": "😐" },
-        { "weekday": "화", "emoji": "😌" }
-      ],
-      "summary": "이번 주에는 5일 동안 마음을 기록했고, 과제 태그를 가장 자주 선택했어요.",
-      "includesSample": true
-    },
-    "sampleRecords": [
-      {
-        "id": "sample-2026-10-22",
-        "date": "2026-10-22",
-        "moodId": 2,
-        "moodLabel": "평온",
-        "moodEmoji": "😌",
-        "situations": ["수업", "휴식"],
-        "note": "수업을 마치고 잠깐 쉬었다.",
-        "isSample": true
-      },
-      {
-        "id": "sample-2026-10-23",
-        "date": "2026-10-23",
-        "moodId": 5,
-        "moodLabel": "불안·긴장",
-        "moodEmoji": "😣",
-        "situations": ["과제", "시험"],
-        "note": "발표 준비가 마음에 걸렸다.",
-        "isSample": true
-      },
-      {
-        "id": "sample-2026-10-24",
-        "date": "2026-10-24",
-        "moodId": 1,
-        "moodLabel": "기쁨",
-        "moodEmoji": "😊",
-        "situations": ["친구", "휴식"],
-        "note": "오랜만에 친구를 만났다.",
-        "isSample": true
-      },
-      {
-        "id": "sample-2026-10-26",
-        "date": "2026-10-26",
-        "moodId": 3,
-        "moodLabel": "보통",
-        "moodEmoji": "😐",
-        "situations": ["수업", "과제"],
-        "note": "특별한 일 없이 지나간 하루.",
-        "isSample": true
-      },
-      {
-        "id": "sample-2026-10-27",
-        "date": "2026-10-27",
-        "moodId": 2,
-        "moodLabel": "평온",
-        "moodEmoji": "😌",
-        "situations": ["과제", "수면"],
-        "note": "정리하고 일찍 잠들었다.",
-        "isSample": true
-      }
     ]
   },
+  "records": [
+    {
+      "id": "sample-2026-12-08",
+      "date": "2026-12-08",
+      "moodId": 2,
+      "moodLabel": "평온",
+      "moodEmoji": "😌",
+      "situations": [
+        "수업",
+        "휴식"
+      ],
+      "note": "수업을 마치고 잠깐 쉬었다.",
+      "isSample": true
+    },
+    {
+      "id": "sample-2026-12-09",
+      "date": "2026-12-09",
+      "moodId": 5,
+      "moodLabel": "불안·긴장",
+      "moodEmoji": "😣",
+      "situations": [
+        "과제",
+        "시험"
+      ],
+      "note": "발표 준비가 마음에 걸렸다.",
+      "isSample": true
+    },
+    {
+      "id": "sample-2026-12-10",
+      "date": "2026-12-10",
+      "moodId": 1,
+      "moodLabel": "기쁨",
+      "moodEmoji": "😊",
+      "situations": [
+        "친구",
+        "휴식"
+      ],
+      "note": "오랜만에 친구를 만났다.",
+      "isSample": true
+    },
+    {
+      "id": "sample-2026-12-11",
+      "date": "2026-12-11",
+      "moodId": 3,
+      "moodLabel": "보통",
+      "moodEmoji": "😐",
+      "situations": [
+        "수업",
+        "과제"
+      ],
+      "note": "특별한 일 없이 지나간 하루.",
+      "isSample": true
+    },
+    {
+      "id": "sample-2026-12-12",
+      "date": "2026-12-12",
+      "moodId": 2,
+      "moodLabel": "평온",
+      "moodEmoji": "😌",
+      "situations": [
+        "과제",
+        "수면"
+      ],
+      "note": "과제를 정리하고 일찍 잠들었다.",
+      "isSample": true
+    }
+  ],
   "emptyState": {
     "prompts": [],
     "moods": [],
-    "situations": [],
-    "sampleRecords": []
+    "situations": []
   }
 }

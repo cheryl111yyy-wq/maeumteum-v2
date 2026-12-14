@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/mood_entry.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_utils.dart';
+import '../viewmodels/mood_app_view_model.dart';
 import '../widgets/common_widgets.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key, required this.records});
+  const HistoryScreen({super.key, required this.onOpenRecord});
 
-  final List<MoodEntry> records;
+  final ValueChanged<MoodEntry> onOpenRecord;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -20,16 +22,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     DateTime.now().month,
   );
 
-  Map<String, MoodEntry> get _recordsByDate => {
-    for (final record in widget.records) record.date: record,
-  };
-
-  List<MoodEntry> get _sortedRecords {
-    final result = [...widget.records]
-      ..sort((a, b) => b.date.compareTo(a.date));
-    return result;
-  }
-
   void _moveMonth(int offset) {
     setState(() {
       _visibleMonth = DateTime(
@@ -39,48 +31,40 @@ class _HistoryScreenState extends State<HistoryScreen> {
     });
   }
 
-  void _showRecord(MoodEntry entry) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: AppColors.background,
-      builder: (context) => SafeArea(
+  Widget _recentItem(BuildContext context, MoodEntry entry) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => widget.onOpenRecord(entry),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 22, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+          child: Row(
             children: [
-              Text(entry.date, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text(entry.moodEmoji, style: const TextStyle(fontSize: 36)),
-                  const SizedBox(width: 12),
-                  Text(
-                    entry.moodLabel,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                ],
-              ),
-              if (entry.situations.isNotEmpty) ...[
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: entry.situations
-                      .map((item) => Chip(label: Text(item)))
-                      .toList(),
+              Text(entry.moodEmoji, style: const TextStyle(fontSize: 25)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.moodLabel,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    if (entry.situations.isNotEmpty)
+                      Text(
+                        entry.situations.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.muted),
+                      ),
+                  ],
                 ),
-              ],
-              if (entry.note.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Text(entry.note, style: Theme.of(context).textTheme.bodyLarge),
-              ],
-              const SizedBox(height: 20),
+              ),
               Text(
-                entry.isSample ? '예시 데이터' : '이번 실행에서 입력한 기록',
+                entry.date.substring(5).replaceAll('-', '.'),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: AppColors.muted),
               ),
@@ -93,7 +77,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final byDate = _recordsByDate;
+    final viewModel = context.watch<MoodAppViewModel>();
+    final records = viewModel.records;
+    final byDate = {for (final record in records) record.date: record};
+    final recentRecords = [...records]
+      ..sort((a, b) => b.date.compareTo(a.date));
     final calendar = Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
@@ -140,7 +128,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             _MonthGrid(
               month: _visibleMonth,
               recordsByDate: byDate,
-              onSelect: _showRecord,
+              onSelect: widget.onOpenRecord,
             ),
           ],
         ),
@@ -155,69 +143,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
           children: [
             Text('최근 기록', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
-            if (_sortedRecords.isEmpty)
+            if (records.isEmpty)
               const EmptySection(
                 title: '기록이 없어요',
                 description: '오늘 화면에서 첫 기록을 남겨보세요.',
               )
             else
-              ..._sortedRecords
+              ...recentRecords
                   .take(4)
-                  .map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => _showRecord(entry),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 2,
-                            vertical: 8,
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                entry.moodEmoji,
-                                style: const TextStyle(fontSize: 25),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      entry.moodLabel,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    if (entry.situations.isNotEmpty)
-                                      Text(
-                                        entry.situations.join(' · '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(color: AppColors.muted),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Text(
-                                entry.date.substring(5).replaceAll('-', '.'),
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: AppColors.muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  .map((entry) => _recentItem(context, entry)),
           ],
         ),
       ),

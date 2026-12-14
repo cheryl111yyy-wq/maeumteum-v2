@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/weekly_report.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/mood_app_view_model.dart';
 import '../widgets/common_widgets.dart';
 
 class ReportScreen extends StatelessWidget {
-  const ReportScreen({super.key, required this.report});
-
-  final WeeklyReport? report;
+  const ReportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final data = report;
+    final data = context.watch<MoodAppViewModel>().weeklyReport;
     if (data == null) {
       return const ResponsivePage(
         child: SingleChildScrollView(
@@ -25,7 +25,7 @@ class ReportScreen extends StatelessWidget {
       );
     }
 
-    // P08: 미적이고 최소한의 디자인 - 주간 요약은 서버의 모의 결과만 간결하게 표시한다.
+    // P08: 서버에서 읽은 기록을 단순 집계해 현재 상태를 간결하게 보여 준다.
     final summary = Card(
       child: Padding(
         padding: const EdgeInsets.all(22),

@@ -1,98 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'models/app_data.dart';
 import 'models/mood_entry.dart';
+import 'screens/design_lab_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/record_detail_screen.dart';
 import 'screens/record_screen.dart';
 import 'screens/report_screen.dart';
 import 'screens/today_screen.dart';
-import 'theme/app_theme.dart';
+import 'viewmodels/mood_app_view_model.dart';
 import 'widgets/common_widgets.dart';
 
 class MaeumteumShell extends StatefulWidget {
   const MaeumteumShell({
     super.key,
-    required this.data,
-    required this.loadState,
-    required this.errorMessage,
-    required this.dataModeLabel,
-    this.initialIndex = 0,
-    this.autoOpenRecord = false,
-    required this.onRetry,
+    required this.onReload,
     required this.onDemoChanged,
-    required this.onAddEntry,
   });
 
-  final AppData? data;
-  final AppLoadState loadState;
-  final String errorMessage;
-  final String dataModeLabel;
-  final int initialIndex;
-  final bool autoOpenRecord;
-  final Future<void> Function() onRetry;
+  final Future<void> Function() onReload;
   final Future<void> Function(DemoStatus status) onDemoChanged;
-  final ValueChanged<MoodEntry> onAddEntry;
 
   @override
   State<MaeumteumShell> createState() => _MaeumteumShellState();
 }
 
 class _MaeumteumShellState extends State<MaeumteumShell> {
-  late int _selectedIndex = widget.initialIndex.clamp(0, 2);
-  bool _didAutoOpenRecord = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _maybeOpenRecord();
-  }
-
-  @override
-  void didUpdateWidget(covariant MaeumteumShell oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _maybeOpenRecord();
-  }
-
-  void _maybeOpenRecord() {
-    if (!widget.autoOpenRecord ||
-        _didAutoOpenRecord ||
-        widget.data == null ||
-        !mounted) {
-      return;
-    }
-    _didAutoOpenRecord = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _openRecord(context, null, <String>{});
-    });
-  }
+  int _selectedIndex = 0;
 
   Future<void> _openRecord(
-    BuildContext context,
+    BuildContext context, {
+    MoodEntry? initialEntry,
     int? moodId,
-    Set<String> situations,
-  ) async {
-    final data = widget.data;
-    if (data == null) return;
-    final entry = await Navigator.of(context).push<MoodEntry>(
+    Set<String> situations = const {},
+  }) async {
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (context) => RecordScreen(
-          data: data,
+          initialEntry: initialEntry,
           initialMoodId: moodId,
           initialSituations: situations,
         ),
       ),
     );
-    if (entry == null || !mounted) return;
-    widget.onAddEntry(entry);
-    setState(() => _selectedIndex = 0);
+  }
+
+  Future<void> _openDetail(BuildContext context, MoodEntry entry) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => RecordDetailScreen(recordId: entry.id),
+      ),
+    );
+  }
+
+  Future<void> _openDesignLab(BuildContext context) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (context) => const DesignLabScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final data = widget.data;
-    final records = data?.sampleRecords ?? const <MoodEntry>[];
-    final isSuccess = widget.loadState == AppLoadState.success && data != null;
-
+    final viewModel = context.watch<MoodAppViewModel>();
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
@@ -104,7 +74,7 @@ class _MaeumteumShellState extends State<MaeumteumShell> {
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: AppColors.text,
+                color: Theme.of(context).colorScheme.onSurface,
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
@@ -123,63 +93,69 @@ class _MaeumteumShellState extends State<MaeumteumShell> {
           ],
         ),
         actions: [
-          if (isSuccess)
-            Padding(
-              padding: const EdgeInsets.only(right: 10),
-              child: Center(
-                child: Text(
-                  widget.dataModeLabel,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: AppColors.muted),
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: Center(
+              child: Text(
+                viewModel.dataModeLabel,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
+          ),
+          IconButton(
+            tooltip: '디자인 실험실',
+            onPressed: () => _openDesignLab(context),
+            icon: const Icon(Icons.science_outlined),
+          ),
           DemoMenu(
-            currentLabel: widget.dataModeLabel,
+            currentLabel: viewModel.dataModeLabel,
             onSelected: widget.onDemoChanged,
           ),
           const SizedBox(width: 8),
         ],
       ),
-      body: isSuccess
-          ? IndexedStack(
-              index: _selectedIndex,
-              children: [
-                TodayScreen(data: data, onStartRecord: _openRecord),
-                HistoryScreen(records: records),
-                ReportScreen(report: data.weeklyReport),
-              ],
-            )
-          : AppStateView(
-              state: widget.loadState,
-              errorMessage: widget.errorMessage,
-              onRetry: widget.onRetry,
-            ),
-      bottomNavigationBar: isSuccess
-          ? NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() => _selectedIndex = index);
-              },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.today_outlined),
-                  selectedIcon: Icon(Icons.today),
-                  label: '오늘',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  selectedIcon: Icon(Icons.calendar_month),
-                  label: '기록',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_outlined),
-                  selectedIcon: Icon(Icons.insights),
-                  label: '리포트',
-                ),
-              ],
-            )
-          : null,
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          TodayScreen(
+            onStartRecord: (context, moodId, situations) {
+              return _openRecord(
+                context,
+                initialEntry: viewModel.todayEntry,
+                moodId: moodId,
+                situations: situations,
+              );
+            },
+          ),
+          HistoryScreen(onOpenRecord: (entry) => _openDetail(context, entry)),
+          const ReportScreen(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.today_outlined),
+            selectedIcon: Icon(Icons.today),
+            label: '오늘',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: '기록',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
+            label: '리포트',
+          ),
+        ],
+      ),
     );
   }
 }
