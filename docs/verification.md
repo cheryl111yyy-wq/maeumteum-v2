@@ -4,11 +4,12 @@
 
 | 항목 | 결과 | 증거 |
 |---|---|---|
-| 정적 분석 | 통과 | `flutter analyze` |
+| 정적 분석 | 통과 | `flutter analyze`, 문제 0개 |
 | Provider·Form·POST 흐름 | 통과 | `test/widget_test.dart` |
 | 주간 리포트 계산 | 통과 | `test/weekly_report_test.dart` |
 | 화면 Golden | 통과 | `test/render_goldens_test.dart` |
-| 웹 빌드 | 통과 | `flutter build web` |
+| Flutter 테스트 전체 | 통과 | `flutter test`, 5건 통과 |
+| 웹 release 빌드 | 통과 | `flutter build web` |
 
 ## 기능 검증
 
@@ -21,12 +22,23 @@
 
 ## 실기기 검증
 
-- [ ] Android 또는 iPhone에 release 설치
-- [ ] 홈 화면 아이콘과 앱 첫 화면 사진
-- [ ] PC의 json-server에 연결되는 네트워크 주소 확인
+- [x] iPhone에 release 빌드 설치 및 실행
+- [x] 앱에서 `서버 데이터` 모드로 json-server 연결 확인
+- [x] `GET /bootstrap`과 `GET /records` 200 응답 확인
+- [x] 감정과 태그 저장 후 오늘 화면에 반영 확인
+- [x] 기록 상세에서 감정 수정 후 상세 화면에 반영 확인
+- [x] 주간 리포트에서 최근 7일 기록 수와 감정 흐름 확인
+- [x] 실제 iPhone 화면으로 30초 데모 영상 녹화
+- [ ] 외부 카메라로 촬영한 실기기 설치 사진
 - [ ] 기기 설정에서 동작 줄이기 ON/OFF 비교
 
-실기기를 사용할 수 없으면 사유를 적고 에뮬레이터 30초 영상으로 대체한다.
+실기기 화면 기록은 `docs/evidence/iphone-home.jpg`, `docs/evidence/iphone-history.jpg`, `docs/evidence/iphone-report.jpg`에 있다. 30초 영상은 최종 제출 폴더의 `Maeumteum_v2_30s_Demo.mp4`에 있다.
+
+### iOS 연결 수정
+
+- `ios/Runner/Info.plist`에 `NSLocalNetworkUsageDescription`과 `NSAllowsLocalNetworking`을 추가했다.
+- iPhone에서 한 번 허용한 뒤 `http://192.168.200.173:3000`의 json-server에 연결됐다.
+- 이 주소는 발표 당시 PC의 Wi-Fi 주소이므로 다른 네트워크에서는 `--dart-define=API_BASE_URL=...`로 다시 설정해야 한다.
 
 ## 사용자 검증
 
@@ -34,12 +46,12 @@
 - [ ] 사용자 B
 - [ ] 사용자 C
 
-기록 양식은 `docs/user-review.md`를 사용하고 실명·학번·연락처는 적지 않는다.
+진행 방법은 `docs/user-review-guide.md`, 기록 양식은 `docs/user-review.md`를 사용한다. 실제 응답을 받기 전에는 후기를 만들어 적지 않는다.
 
 ## 알려진 한계
 
-- json-server는 수업·발표용 단일 기기 서버이며 실제 배포 서비스가 아니다.
+- json-server는 수업과 발표용 단일 기기 서버이며 실제 배포 서비스가 아니다.
 - 계정 동기화, 백업, 다중 기기 충돌 처리는 구현하지 않는다.
 - 주간 리포트는 횟수만 집계하며 감정의 원인을 추론하지 않는다.
 - 앱의 AI 제안은 실시간 모델 호출이 아니다.
-
+- 다른 사람의 iPhone에 같은 앱을 배포하려면 별도 서명 또는 TestFlight가 필요하고, 웹 버전은 서버 주소를 포함해 다시 빌드해야 한다.
