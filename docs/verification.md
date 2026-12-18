@@ -20,6 +20,12 @@
 - 로딩·오류·빈·데이터 상태를 메뉴에서 재현할 수 있다.
 - 다크패턴 실험실은 학습용 예시를 기본 앱 흐름 밖에 둔다.
 
+## 범위 및 의존성 확인
+
+- `pubspec.yaml`의 직접 의존성은 Flutter SDK, `http`, `provider`이며 개발 의존성은 `flutter_test`, `flutter_lints`뿐이다.
+- Firebase, Firestore, Firebase Auth 등 금지된 의존성은 `pubspec.yaml`, `pubspec.lock`, 코드, Android/iOS 설정에 없다.
+- 로그인, 결제, 클라우드 동기화, 실시간 AI API 호출 기능은 코드에 없다.
+
 ## 실기기 검증
 
 - [x] iPhone에 release 빌드 설치 및 실행
@@ -45,7 +51,7 @@
 ### iOS 연결 수정
 
 - `ios/Runner/Info.plist`에 `NSLocalNetworkUsageDescription`과 `NSAllowsLocalNetworking`을 추가했다.
-- iPhone에서 한 번 허용한 뒤 `http://192.168.200.173:3000`의 json-server에 연결됐다.
+- iPhone에서 한 번 허용한 뒤 `http://<YOUR_MAC_IP>:3000`의 json-server에 연결됐다.
 - 이 주소는 발표 당시 PC의 Wi-Fi 주소이므로 다른 네트워크에서는 `--dart-define=API_BASE_URL=...`로 다시 설정해야 한다.
 
 ## 사용자 검증
@@ -69,5 +75,5 @@
 - json-server는 수업과 발표용 단일 기기 서버이며 실제 배포 서비스가 아니다.
 - 계정 동기화, 백업, 다중 기기 충돌 처리는 구현하지 않는다.
 - 주간 리포트는 횟수만 집계하며 감정의 원인을 추론하지 않는다.
-- 앱의 AI 제안은 실시간 모델 호출이 아니다.
+- 앱은 실시간 AI API나 생성형 AI 기능을 포함하지 않는다.
 - 다른 사람의 iPhone에 같은 앱을 배포하려면 별도 서명 또는 TestFlight가 필요하고, 웹 버전은 서버 주소를 포함해 다시 빌드해야 한다.

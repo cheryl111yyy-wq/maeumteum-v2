@@ -14,8 +14,16 @@
 ## 스크린샷 3장
 
 1. 오늘: 감정 선택과 기록 시작
+
+   ![오늘 화면](evidence/iphone-today.jpg)
+
 2. 기록 상세: 저장한 감정·태그·메모 확인과 수정
+
+   ![기록 상세 화면](evidence/iphone-detail.jpg)
+
 3. 주간 리포트: 최근 7일 기록 일수와 자주 남긴 감정
+
+   ![주간 리포트 화면](evidence/iphone-report.jpg)
 
 ## 강조 문구
 
