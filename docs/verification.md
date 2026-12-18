@@ -30,9 +30,17 @@
 - [x] 주간 리포트에서 최근 7일 기록 수와 감정 흐름 확인
 - [x] 실제 iPhone 화면으로 30초 데모 영상 녹화
 - [x] 외부 카메라로 촬영한 실기기 설치 사진
-- [ ] 기기 설정에서 동작 줄이기 ON/OFF 비교
+- [x] 기기 설정에서 동작 줄이기 ON/OFF 비교
 
 실기기 화면 기록은 `docs/evidence/iphone-home.jpg`, `docs/evidence/iphone-history.jpg`, `docs/evidence/iphone-report.jpg`에 있다. 외부 카메라로 촬영한 설치 사진은 `docs/evidence/iphone-install-photo.jpg`에 있다. 30초 영상은 최종 제출 폴더의 `Maeumteum_v2_30s_Demo.mp4`에 있다.
+
+### Reduce Motion 실기기 확인
+
+- 확인일: 2026-12-18
+- 확인 기기: iPhone 실기기
+- 동작 줄이기 ON: 감정 선택 상태가 최종 색상과 테두리로 즉시 반영됨
+- 동작 줄이기 OFF: 선택 카드의 색상과 테두리가 약 200ms 동안 전환됨
+- 확인 후 기기의 동작 줄이기 설정은 원래 상태인 ON으로 복구함
 
 ### iOS 연결 수정
 
