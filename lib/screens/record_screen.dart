@@ -14,11 +14,13 @@ class RecordScreen extends StatefulWidget {
     this.initialEntry,
     this.initialMoodId,
     this.initialSituations = const {},
+    this.now,
   });
 
   final MoodEntry? initialEntry;
   final int? initialMoodId;
   final Set<String> initialSituations;
+  final DateTime Function()? now;
 
   @override
   State<RecordScreen> createState() => _RecordScreenState();
@@ -58,7 +60,7 @@ class _RecordScreenState extends State<RecordScreen> {
     if (data == null) return;
 
     final mood = data.moods.firstWhere((item) => item.id == _selectedMoodId);
-    final now = DateTime.now();
+    final now = (widget.now ?? DateTime.now)();
     final entry = MoodEntry(
       id: widget.initialEntry?.id ?? 'local-${now.microsecondsSinceEpoch}',
       date: widget.initialEntry?.date ?? apiDate(now),
@@ -89,7 +91,8 @@ class _RecordScreenState extends State<RecordScreen> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<MoodAppViewModel>();
     final data = viewModel.data!;
-    final date = widget.initialEntry?.date ?? apiDate(DateTime.now());
+    final date =
+        widget.initialEntry?.date ?? apiDate((widget.now ?? DateTime.now)());
 
     return Scaffold(
       appBar: AppBar(

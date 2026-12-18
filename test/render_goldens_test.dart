@@ -9,6 +9,8 @@ import 'package:maeumteum/widgets/common_widgets.dart';
 import 'support/fake_mood_repository.dart';
 
 void main() {
+  DateTime fixedNow() => DateTime(2026, 12, 14, 18);
+
   Future<void> setPhoneSize(WidgetTester tester) async {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(780, 1688);
@@ -18,9 +20,12 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     await setPhoneSize(tester);
-    final repository = FakeMoodRepository();
+    final repository = FakeMoodRepository(now: fixedNow);
     await tester.pumpWidget(
-      MaeumteumApp(viewModel: MoodAppViewModel(repository)),
+      MaeumteumApp(
+        viewModel: MoodAppViewModel(repository, now: fixedNow),
+        now: fixedNow,
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -123,7 +128,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      MaeumteumApp(viewModel: MoodAppViewModel(FakeMoodRepository())),
+      MaeumteumApp(
+        viewModel: MoodAppViewModel(
+          FakeMoodRepository(now: fixedNow),
+          now: fixedNow,
+        ),
+        now: fixedNow,
+      ),
     );
     await tester.pumpAndSettle();
     await expectLater(

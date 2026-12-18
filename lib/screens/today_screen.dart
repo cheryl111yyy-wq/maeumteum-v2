@@ -9,7 +9,9 @@ import '../widgets/common_widgets.dart';
 import '../widgets/selectors.dart';
 
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, required this.onStartRecord});
+  const TodayScreen({super.key, required this.onStartRecord, this.now});
+
+  final DateTime Function()? now;
 
   final Future<void> Function(
     BuildContext context,
@@ -144,7 +146,7 @@ class _TodayScreenState extends State<TodayScreen> {
             Text('오늘', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              koreanDate(DateTime.now()),
+              koreanDate((widget.now ?? DateTime.now)()),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: AppColors.muted),
             ),

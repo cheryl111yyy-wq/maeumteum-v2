@@ -13,21 +13,24 @@ void main() {
 }
 
 class MaeumteumApp extends StatelessWidget {
-  const MaeumteumApp({super.key, required this.viewModel});
+  const MaeumteumApp({super.key, required this.viewModel, this.now});
 
   final MoodAppViewModel viewModel;
+  final DateTime Function()? now;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
       value: viewModel,
-      child: const _MaeumteumMaterialApp(),
+      child: _MaeumteumMaterialApp(now: now ?? DateTime.now),
     );
   }
 }
 
 class _MaeumteumMaterialApp extends StatefulWidget {
-  const _MaeumteumMaterialApp();
+  const _MaeumteumMaterialApp({required this.now});
+
+  final DateTime Function() now;
 
   @override
   State<_MaeumteumMaterialApp> createState() => _MaeumteumMaterialAppState();
@@ -66,6 +69,7 @@ class _MaeumteumMaterialAppState extends State<_MaeumteumMaterialApp> {
           if (viewModel.loadState == AppLoadState.success &&
               viewModel.data != null) {
             return MaeumteumShell(
+              now: widget.now,
               onReload: () => _runLoad(viewModel.load()),
               onDemoChanged: (status) => _runLoad(viewModel.loadDemo(status)),
             );

@@ -8,19 +8,26 @@ import '../viewmodels/mood_app_view_model.dart';
 import '../widgets/common_widgets.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key, required this.onOpenRecord});
+  const HistoryScreen({super.key, required this.onOpenRecord, this.now});
 
   final ValueChanged<MoodEntry> onOpenRecord;
+  final DateTime Function()? now;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  late DateTime _visibleMonth = DateTime(
-    DateTime.now().year,
-    DateTime.now().month,
-  );
+  late DateTime _visibleMonth;
+
+  DateTime _now() => (widget.now ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    final now = _now();
+    _visibleMonth = DateTime(now.year, now.month);
+  }
 
   void _moveMonth(int offset) {
     setState(() {
@@ -127,6 +134,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             const SizedBox(height: 8),
             _MonthGrid(
               month: _visibleMonth,
+              today: _now(),
               recordsByDate: byDate,
               onSelect: widget.onOpenRecord,
             ),
@@ -199,11 +207,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
+    required this.today,
     required this.recordsByDate,
     required this.onSelect,
   });
 
   final DateTime month;
+  final DateTime today;
   final Map<String, MoodEntry> recordsByDate;
   final ValueChanged<MoodEntry> onSelect;
 
@@ -212,8 +222,6 @@ class _MonthGrid extends StatelessWidget {
     final firstDay = DateTime(month.year, month.month, 1);
     final leading = firstDay.weekday % 7;
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-    final today = DateTime.now();
-
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

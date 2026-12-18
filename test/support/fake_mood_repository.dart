@@ -5,9 +5,12 @@ import 'package:maeumteum/models/mood_option.dart';
 import 'package:maeumteum/utils/date_utils.dart';
 
 class FakeMoodRepository implements MoodRepository {
-  FakeMoodRepository({AppData? bootstrap, List<MoodEntry>? records})
-    : bootstrap = bootstrap ?? buildTestData(),
-      records = records ?? buildTestRecords();
+  FakeMoodRepository({
+    AppData? bootstrap,
+    List<MoodEntry>? records,
+    DateTime Function()? now,
+  }) : bootstrap = bootstrap ?? buildTestData(),
+       records = records ?? buildTestRecords((now ?? DateTime.now)());
 
   final AppData bootstrap;
   final List<MoodEntry> records;
@@ -71,8 +74,8 @@ AppData buildTestData() {
   );
 }
 
-List<MoodEntry> buildTestRecords() {
-  final today = DateTime.now();
+List<MoodEntry> buildTestRecords([DateTime? now]) {
+  final today = now ?? DateTime.now();
   return [
     MoodEntry(
       id: 'sample-1',

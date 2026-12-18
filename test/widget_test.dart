@@ -7,10 +7,11 @@ import 'support/fake_mood_repository.dart';
 
 void main() {
   testWidgets('validates, creates, and shares a saved record', (tester) async {
-    final repository = FakeMoodRepository();
-    final viewModel = MoodAppViewModel(repository);
+    DateTime fixedNow() => DateTime(2026, 12, 14, 18);
+    final repository = FakeMoodRepository(now: fixedNow);
+    final viewModel = MoodAppViewModel(repository, now: fixedNow);
 
-    await tester.pumpWidget(MaeumteumApp(viewModel: viewModel));
+    await tester.pumpWidget(MaeumteumApp(viewModel: viewModel, now: fixedNow));
     await tester.pumpAndSettle();
 
     expect(find.text('오늘의 마음은 어떤가요?'), findsOneWidget);

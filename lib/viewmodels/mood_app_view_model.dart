@@ -7,9 +7,11 @@ import '../models/weekly_report.dart';
 import '../utils/date_utils.dart';
 
 class MoodAppViewModel extends ChangeNotifier {
-  MoodAppViewModel(this._repository);
+  MoodAppViewModel(this._repository, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final MoodRepository _repository;
+  final DateTime Function() _now;
 
   AppData? data;
   List<MoodEntry> records = const [];
@@ -20,7 +22,7 @@ class MoodAppViewModel extends ChangeNotifier {
   bool saving = false;
 
   MoodEntry? get todayEntry {
-    final today = apiDate(DateTime.now());
+    final today = apiDate(_now());
     for (final entry in records) {
       if (entry.date == today) return entry;
     }
@@ -29,7 +31,7 @@ class MoodAppViewModel extends ChangeNotifier {
 
   WeeklyReport? get weeklyReport {
     if (records.isEmpty) return null;
-    return WeeklyReport.fromRecords(records);
+    return WeeklyReport.fromRecords(records, now: _now());
   }
 
   MoodEntry? recordById(String id) {

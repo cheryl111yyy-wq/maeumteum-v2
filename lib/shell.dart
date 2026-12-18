@@ -17,10 +17,12 @@ class MaeumteumShell extends StatefulWidget {
     super.key,
     required this.onReload,
     required this.onDemoChanged,
+    required this.now,
   });
 
   final Future<void> Function() onReload;
   final Future<void> Function(DemoStatus status) onDemoChanged;
+  final DateTime Function() now;
 
   @override
   State<MaeumteumShell> createState() => _MaeumteumShellState();
@@ -41,6 +43,7 @@ class _MaeumteumShellState extends State<MaeumteumShell> {
           initialEntry: initialEntry,
           initialMoodId: moodId,
           initialSituations: situations,
+          now: widget.now,
         ),
       ),
     );
@@ -120,6 +123,7 @@ class _MaeumteumShellState extends State<MaeumteumShell> {
         index: _selectedIndex,
         children: [
           TodayScreen(
+            now: widget.now,
             onStartRecord: (context, moodId, situations) {
               return _openRecord(
                 context,
@@ -129,7 +133,10 @@ class _MaeumteumShellState extends State<MaeumteumShell> {
               );
             },
           ),
-          HistoryScreen(onOpenRecord: (entry) => _openDetail(context, entry)),
+          HistoryScreen(
+            now: widget.now,
+            onOpenRecord: (entry) => _openDetail(context, entry),
+          ),
           const ReportScreen(),
         ],
       ),
