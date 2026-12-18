@@ -16,9 +16,13 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>마음틈</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>같은 Wi-Fi의 로컬 json-server에 감정 기록을 저장하고 불러오기 위해 사용합니다.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
 	<key>CFBundlePackageType</key>
