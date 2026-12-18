@@ -29,10 +29,10 @@
 - [x] 기록 상세에서 감정 수정 후 상세 화면에 반영 확인
 - [x] 주간 리포트에서 최근 7일 기록 수와 감정 흐름 확인
 - [x] 실제 iPhone 화면으로 30초 데모 영상 녹화
-- [ ] 외부 카메라로 촬영한 실기기 설치 사진
+- [x] 외부 카메라로 촬영한 실기기 설치 사진
 - [ ] 기기 설정에서 동작 줄이기 ON/OFF 비교
 
-실기기 화면 기록은 `docs/evidence/iphone-home.jpg`, `docs/evidence/iphone-history.jpg`, `docs/evidence/iphone-report.jpg`에 있다. 30초 영상은 최종 제출 폴더의 `Maeumteum_v2_30s_Demo.mp4`에 있다.
+실기기 화면 기록은 `docs/evidence/iphone-home.jpg`, `docs/evidence/iphone-history.jpg`, `docs/evidence/iphone-report.jpg`에 있다. 외부 카메라로 촬영한 설치 사진은 `docs/evidence/iphone-install-photo.jpg`에 있다. 30초 영상은 최종 제출 폴더의 `Maeumteum_v2_30s_Demo.mp4`에 있다.
 
 ### iOS 연결 수정
 
@@ -42,11 +42,19 @@
 
 ## 사용자 검증
 
-- [ ] 사용자 A
-- [ ] 사용자 B
-- [ ] 사용자 C
+- [x] 사용자 A
+- [x] 사용자 B
+- [ ] 사용자 C (선택)
 
 진행 방법은 `docs/user-review-guide.md`, 기록 양식은 `docs/user-review.md`를 사용한다. 실제 응답을 받기 전에는 후기를 만들어 적지 않는다.
+
+### 사용자 테스트 결과
+
+- 사용자 A와 B 모두 Google Chrome에서 약 1분 만에 저장, 수정, 주간 리포트 확인을 완료했다.
+- 좋았던 점: 빠른 감정 기록과 직관적인 주간 리포트
+- 개선점: 낯선 아이콘의 의미와 저장된 기록의 편집 입구
+- 반영 결정: 두 응답 모두 반영. 핵심 흐름은 유지하고, 편집 입구와 아이콘 의미 안내를 후속 개선 항목으로 남겼다.
+- 두 사용자 모두 다시 사용할 의향이 있다고 응답했다.
 
 ## 알려진 한계
 
